@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>simple solar system </title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="module">
+        import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js";
+        import { OrbitControls } from 'https://unpkg.com/three@0.161.0/examples/jsm/controls/OrbitControls.js';
+
+        // Your Javascript will go here.
+
+        var scene, camera, renderer, mesh;
+        var sunMesh, sunGeometry, sunMaterial, light, sunLigth;
+        var earthGeometry, earthMesh, cloudMesh;
+        var moonGeometry, moonMesh, moonMaterial, earthSystem, amblight;
+        var orbitofmoon, earthOrbitRadius;
+        var controls;
+        let orbitRadius = 43;
+        let speed = 0.01;
+        let earthS = 0.03;
+        const loader = new THREE.TextureLoader();
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
+            camera.position.set(0, 30, 500);
+
+            renderer = new THREE.WebGLRenderer();
+            renderer.setClearColor(0x000000, 1);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            document.body.appendChild(renderer.domElement);
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.autoRotate = true;
+
+            var background = loader.load('assets/space.jpg');
+            var backgGeometry = new THREE.SphereGeometry(1000, 90, 90);
+            var backgMaterial = new THREE.MeshBasicMaterial({
+                map: background,
+                side: THREE.DoubleSide ///ffff
+            });
+            var backgroundMesh = new THREE.Mesh(backgGeometry, backgMaterial);
+            scene.add(backgroundMesh);
+
+
+
+
+            sun();
+            earthandmoon();
+            animate();
+
+
+
+        }
+        function sun() {
+            sunGeometry = new THREE.SphereGeometry(109, 400, 200);
+
+            var sunpic = loader.load('assets/sun.jpeg');
+            sunMaterial = new THREE.MeshStandardMaterial({
+                emissive: 0xffd700,
+
+
+                emissiveMap: sunpic,
+                emissiveIntensity: 1,
+                wireframe: false
+            });
+            sunMesh = new THREE.Mesh(sunGeometry, sunMaterial);
+            sunMesh.position.set(0, 0, 0);
+            scene.add(sunMesh);
+            sunLigth = new THREE.PointLight(0xfbf1f1, 2, 0);
+            sunLigth.position.set(0, 0, 0);
+            scene.add(sunLigth);
+            amblight = new THREE.AmbientLight(0x2f2f2f, 1);
+            scene.add(amblight);
+
+
+        }
+
+        function earthandmoon() {
+            var earthpic = loader.load('assets/earth.jpeg');
+            var cloud = loader.load('assets/cloud.jpeg');
+            earthGeometry = new THREE.SphereGeometry(25, 50, 50);
+            const earthMaterial = new THREE.MeshPhongMaterial({
+                map: earthpic,
+            });
+            const cloudMaterial = new THREE.MeshPhongMaterial({
+                map: cloud,
+                transparent: true,
+                opacity: 0.5
+            })
+            const cloudGeometry = new THREE.SphereGeometry(26, 50, 50);
+            earthMesh = new THREE.Mesh(earthGeometry, earthMaterial);
+            cloudMesh = new THREE.Mesh(cloudGeometry, cloudMaterial);
+
+
+            var moonpic = loader.load('assets/moon.jpeg');
+            moonGeometry = new THREE.SphereGeometry(5, 40, 20);
+            moonMaterial = new THREE.MeshPhongMaterial({
+                map: moonpic,
+            });
+            moonMesh = new THREE.Mesh(moonGeometry, moonMaterial);
+            moonMesh.position.set(orbitRadius, 0, 0);
+
+            earthSystem = new THREE.Group();
+            earthSystem.add(earthMesh);
+            earthSystem.add(moonMesh);
+            earthSystem.add(cloudMesh);
+            scene.add(earthSystem);
+
+            orbitofmoon = new THREE.EllipseCurve(0, 0, 250, 250, 0, 2 * Math.PI, false, 0);
+            var points = orbitofmoon.getPoints(50);
+            var geometry = new THREE.BufferGeometry().setFromPoints(points);
+            var material = new THREE.LineBasicMaterial({ color: 0x3333ff });
+            var lineobjc = new THREE.Line(geometry, material);
+            lineobjc.rotation.x = Math.PI / 2;
+            scene.add(lineobjc);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+
+
+            var time = 0.00001 * performance.now();
+            var t = (time % 1);
+            var point = orbitofmoon.getPoint(t);
+            earthSystem.position.x = point.x;
+            earthSystem.position.z = point.y;
+            var moontime = performance.now();
+            var moonSpeed = 0.0008;
+
+
+            var moonx = orbitRadius * Math.cos(moontime * moonSpeed);
+            var moonz = orbitRadius * Math.sin(moontime * moonSpeed);
+            moonMesh.position.x = moonx;
+            moonMesh.position.z = moonz;
+            //rotation of the sun earth and moon 
+            sunMesh.rotation.y += 0.002;
+            earthMesh.rotation.y += 0.01;
+            moonMesh.rotation.y += 0.005;
+            cloudMesh.rotation.y += 0.006;
+
+            renderer.render(scene, camera);
+
+        }
+
+
+        init();
+
+
+
+
+    </script>
+</body>
+
+</html>
